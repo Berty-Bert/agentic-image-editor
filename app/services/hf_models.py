@@ -119,7 +119,10 @@ def critique_result(
 ) -> dict:
     pipe = get_llm_pipeline()
     similarity = _caption_similarity(caption_before, caption_after)
-    guardrail_failed = not caption_after.strip() or similarity >= 0.92 or caption_before.strip() == caption_after.strip()
+    # Only fire the guardrail on truly identical captions — BLIP captions for
+    # legitimately edited images still score 0.92–0.98, so a lower threshold
+    # would always force-fail even successful edits.
+    guardrail_failed = not caption_after.strip() or caption_before.strip() == caption_after.strip()
 
     prompt = (
         "You are a strict image-edit critic. Decide whether the edit satisfies the request.\n"
